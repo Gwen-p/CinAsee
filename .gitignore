@@ -1,0 +1,8 @@
+# Ficheros de entorno: contienen credenciales y no deben versionarse.
+# Se versiona solo la plantilla.
+.env
+.env.*
+!.env.example
+
+# Volcados / datos locales
+*.log

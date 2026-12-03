@@ -14,6 +14,9 @@
 #
 # Este fichero NO sustituye al docker-compose.yml global del proyecto: es solo
 # para desarrollar y probar el Componente 2 por separado.
+#
+# Credenciales: en el .env de esta carpeta (plantilla: .env.example).
+# docker compose lo carga solo; si falta, el arranque falla avisando.
 # =====================================================================
 name: cinasee-reservas
 
@@ -23,16 +26,16 @@ services:
     image: postgres:16-alpine
     container_name: cinasee-postgres-reservas
     environment:
-      POSTGRES_DB: cine_reservas_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
     ports:
       # Puerto 5433 en el equipo para no chocar con un PostgreSQL instalado en local (5432)
       - "127.0.0.1:5433:5432"
     volumes:
       - reservas-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d cine_reservas_db"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -42,11 +45,11 @@ services:
     image: rabbitmq:4-management
     container_name: cinasee-rabbitmq-reservas
     environment:
-      RABBITMQ_DEFAULT_USER: cinasee
-      RABBITMQ_DEFAULT_PASS: cinasee
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?}
     ports:
       - "127.0.0.1:5672:5672"     # AMQP
-      - "127.0.0.1:15672:15672"   # Consola web http://localhost:15672 (cinasee/cinasee)
+      - "127.0.0.1:15672:15672"   # Consola web http://localhost:15672 (credenciales en .env)
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -81,9 +84,12 @@ services:
       # Dentro de la red de Docker se usan los nombres de servicio, no localhost
       POSTGRES_HOST: postgres-reservas
       POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       RABBITMQ_HOST: rabbitmq
-      RABBITMQ_USER: cinasee
-      RABBITMQ_PASSWORD: cinasee
+      RABBITMQ_USER: ${RABBITMQ_USER:?}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?}
       CARTELERA_URL: http://wiremock:8080/api/v1
       USUARIOS_URL: http://wiremock:8080/v1/iam
     ports:

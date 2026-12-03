@@ -156,6 +156,31 @@ una venta si RabbitMQ falla en ese instante.
 
 ## Puesta en marcha
 
+### Configuración: fichero `.env`
+
+Las credenciales (MySQL, PostgreSQL y RabbitMQ) y los datos que cambian según
+la máquina (URLs, zona horaria, modo de pago) **no están en
+`docker-compose.yml`**: se leen del fichero `.env` de la raíz, que **no se
+versiona**.
+
+Crea tu `.env` la primera vez a partir de la plantilla y ajusta los valores:
+
+```powershell
+Copy-Item .env.example .env          # Windows
+```
+
+```bash
+cp .env.example .env                 # macOS / Linux
+```
+
+`docker compose` lo carga solo; si falta, el arranque falla indicando qué
+variable falta. Ese `.env` también debe existir en la EC2 (no llega por git: se
+copia a mano o se sube por WinSCP/JunSFTP).
+
+> Si cambias la contraseña de un servicio que ya tiene volumen de datos
+> (MySQL, PostgreSQL, RabbitMQ), el volumen conserva la credencial antigua:
+> hay que recrearlo con `docker compose down -v` (borra los datos).
+
 ### Arranque rápido (recomendado)
 
 Un único comando comprueba Docker, construye las imágenes, levanta los

@@ -116,6 +116,10 @@ function Get-PuertosOcupados {
 try {
     Write-Titulo "CinAsee - arranque con Docker"
 
+    if (-not (Test-Path (Join-Path $raiz '.env'))) {
+        throw "Falta el fichero .env con las credenciales. Copia la plantilla (Copy-Item .env.example .env) y ajusta los valores."
+    }
+
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
         throw "Docker no esta instalado o no esta en el PATH. Instala Docker Desktop."
     }
@@ -220,7 +224,7 @@ try {
     Write-Host "  C2 Reservas   http://localhost:8082/v1"
     Write-Host "  C3 IAM        http://localhost:8083/v1/iam"
     Write-Host "  C4 Analitica  http://localhost:8084/api"
-    Write-Host "  RabbitMQ UI   http://localhost:15672  (cinasee / cinasee)"
+    Write-Host "  RabbitMQ UI   http://localhost:15672  (credenciales en .env)"
     Write-Host "  Media         http://localhost:8085/media/posters"
     Write-Host ""
     Write-Host "  Credenciales demo:"

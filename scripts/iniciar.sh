@@ -57,6 +57,12 @@ ok() { printf '  %s[OK]%s %s\n' "$VERDE" "$SIN" "$1"; }
 aviso() { printf '  %s[!]%s  %s\n' "$AMARILLO" "$SIN" "$1"; }
 fallo() { printf '  %s[X]%s  %s\n' "$ROJO" "$SIN" "$1"; }
 
+if [ ! -f ".env" ]; then
+    fallo "Falta el fichero .env con las credenciales. Copia la plantilla y ajusta los valores:"
+    echo "    cp .env.example .env"
+    exit 1
+fi
+
 if ! command -v docker >/dev/null 2>&1; then
     fallo "Docker no esta instalado o no esta en el PATH."
     exit 1
@@ -187,7 +193,7 @@ echo "  C1 Cartelera  http://localhost:8081/api/v1"
 echo "  C2 Reservas   http://localhost:8082/v1"
 echo "  C3 IAM        http://localhost:8083/v1/iam"
 echo "  C4 Analitica  http://localhost:8084/api"
-echo "  RabbitMQ UI   http://localhost:15672  (cinasee / cinasee)"
+echo "  RabbitMQ UI   http://localhost:15672  (credenciales en .env)"
 echo "  Media         http://localhost:8085/media/posters"
 echo
 echo "  Credenciales demo:"
